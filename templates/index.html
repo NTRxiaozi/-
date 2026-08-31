@@ -1,0 +1,104 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>太工财务智能问答</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {font-family: Arial, "Microsoft YaHei", sans-serif; margin: 2rem; background: #f5f5f5;}
+    .container {max-width: 800px; margin: 0 auto; background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);}
+    .header {text-align: center; margin-bottom: 2rem;}
+    .status {background: #f8f9fa; padding: 1rem; border-radius: 5px; margin-bottom: 1rem;}
+    .status-item {margin: 0.5rem 0;}
+    .qbox {display:flex; gap:.5rem; margin: 1rem 0;}
+    input[type=text]{flex:1;padding:.6rem;font-size:1rem; border: 1px solid #ddd; border-radius: 5px;}
+    button{padding:.6rem 1rem; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer;}
+    button:hover{background: #0056b3;}
+    .ans{margin-top:1rem; padding:1rem; background:#f6f8fa; border-radius:8px;}
+    .ref{margin-top:.5rem; font-size:.9rem;}
+    .tip{margin:.5rem 0; color:#555; font-size:.9rem;}
+    .loading {display: none; text-align: center; color: #666;}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h2>太工财务智能问答（规章制度）</h2>
+      <div class="tip">数据来源：太原工业学院财务处网站"财务制度/规章制度"栏目。</div>
+    </div>
+
+    <div class="status">
+      <h3>系统状态</h3>
+      <div class="status-item">智谱AI: {{ '已启用' if config_status.zhipu_ai_configured else '未配置' }}</div>
+      <div class="status-item">数据库: {{ '已就绪' if config_status.database_configured else '未就绪' }}</div>
+      <div class="status-item">引擎类型: {{ engine_status.engine_type or '未知' }}</div>
+      <div class="status-item">联系电话: {{ finance_contact }}</div>
+    </div>
+
+    <form class="qbox" onsubmit="return askQuestion()">
+      <input type="text" id="questionInput" placeholder="例如：差旅报销标准、不超过多少元、资助办法" />
+      <button type="submit">查询</button>
+    </form>
+
+    <div id="loading" class="loading">正在处理中...</div>
+
+    <div id="answer" class="ans" style="display: none;">
+      <!-- 答案将在这里显示 -->
+    </div>
+  </div>
+
+  <script>
+    function askQuestion() {
+      const question = document.getElementById('questionInput').value.trim();
+      if (!question) {
+        alert('请输入问题');
+        return false;
+      }
+
+      const loading = document.getElementById('loading');
+      const answerDiv = document.getElementById('answer');
+
+      loading.style.display = 'block';
+      answerDiv.style.display = 'none';
+
+      fetch('/ask', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: 'question=' + encodeURIComponent(question)
+      })
+      .then(response => response.json())
+      .then(data => {
+        loading.style.display = 'none';
+        answerDiv.style.display = 'block';
+
+        if (data.error) {
+          answerDiv.innerHTML = `<div style="color: red;">错误: ${data.error}</div>`;
+        } else {
+          answerDiv.innerHTML = `
+            <div><strong>问题：</strong>${data.question}</div>
+            <div style="margin-top: 10px;"><strong>回答：</strong>${data.answer.replace(/\n/g, '<br>')}</div>
+            <div style="margin-top: 10px; color: #666; font-size: 0.9em;">更新时间: ${data.timestamp}</div>
+          `;
+        }
+      })
+      .catch(error => {
+        loading.style.display = 'none';
+        answerDiv.style.display = 'block';
+        answerDiv.innerHTML = `<div style="color: red;">请求失败: ${error}</div>`;
+      });
+
+      return false;
+    }
+
+    // 支持按Enter键提交
+    document.getElementById('questionInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        askQuestion();
+      }
+    });
+  </script>
+</body>
+</html>

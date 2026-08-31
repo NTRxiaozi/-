@@ -1,0 +1,57 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# ===== 虚拟环境 =====
+.venv/
+venv/
+env/
+ENV/
+
+# ===== IDE / 编辑器 =====
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ===== 本地数据库（含爬虫数据，体积大） =====
+financial_data.db
+finance_knowledge.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# ===== 向量索引（可由程序重建，不必上传） =====
+models/doc_embeddings.npy
+models/doc_meta.pkl
+models/tfidf_matrix.pkl
+models/tfidf_meta.pkl
+models/tfidf_vectorizer.pkl
+
+# ===== 日志与临时文件 =====
+*.log
+logs/
+*.tmp
+_*.py
+_diag.py
+_e2e.py
+_test_*.py
+_recrawl.py
+_check_*.py
+
+# ===== 系统文件 =====
+.DS_Store
+Thumbs.db
+
+# ===== 密钥 / 环境变量 =====
+.env
+.env.local
+*.pem
+*.key
